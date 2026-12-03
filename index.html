@@ -475,6 +475,12 @@
     <div id="realizedPnL"><span class="loading-text">Загрузка...</span></div>
   </div>
 
+  <!-- Переход ETH → BTC -->
+  <div class="card">
+    <div class="card-title"><span class="icon">🔁</span> Переход ETH → BTC</div>
+    <div id="ethToBtcCard"><span class="loading-text">Загрузка...</span></div>
+  </div>
+
   <!-- Накоплено в Growth -->
   <div class="card">
     <div class="card-title"><span class="icon">🪙</span> Накоплено в Growth</div>
@@ -604,7 +610,7 @@ if (sessionStorage.getItem('defi_auth') === '1') {
 <script>
 // ======= CONFIGURATION =======
 const CONFIG = {
-  buildId: '2026-12-03.1',   // видно на карточке «Бенчмарк» — чтобы по скриншоту было ясно, какая сборка
+  buildId: '2026-12-03.2',   // видно на карточке «Бенчмарк» — чтобы по скриншоту было ясно, какая сборка
   wallet: '0x50E779Be63945354414162a05416E48DEDB8376E',
   btcWallet: 'bc1qn576x99g0devh8cnf0d45kradm5t06j4x2g9cp',
   rpc: 'https://arbitrum-one-rpc.publicnode.com',
@@ -752,10 +758,10 @@ const CONFIG = {
   // ======= POSITIONS (source of truth — entry data) =======
   positions: [
     // Growth Zone — Aave Collateral
-    { id: 'eth-lp1', zone: 'growth', asset: 'ETH', label: 'ETH (LP1)', qty: 25.3217, entryPrice: 4838, entryDate: '2024-11-15', protocol: 'Aave v3', chain: 'Arbitrum', note: 'Первый залог на Aave' },
-    { id: 'eth-lp2', zone: 'growth', asset: 'ETH', label: 'ETH (LP2)', qty: 14.3214, entryPrice: 3875, entryDate: '2025-02-10', protocol: 'Aave v3', chain: 'Arbitrum', note: 'Второй транш ETH в залог' },
-    { id: 'eth-sep', zone: 'growth', asset: 'ETH', label: 'ETH (отдельный)', qty: 12.275, entryPrice: 2022, entryDate: '2025-08-20', protocol: 'Aave v3', chain: 'Arbitrum', note: 'Докупка ETH по $2,022' },
-    { id: 'eth-dca-0606', zone: 'growth', asset: 'ETH', label: 'ETH (DCA 05.06.2026)', qty: 6.4377, entryPrice: 1551.8, entryDate: '2026-06-05', protocol: 'Aave v3', chain: 'Arbitrum', txHash: '0xf5968bc9951845dc30f8959a79dd60306fb3f47f4dd981fdfb9de5af9b298d14', note: 'Ранний DCA $10K: USDT Bybit → 6.44412 ETH @ $1,551.8 → вывод Arbitrum (0xb4876897, дошло 6.4377 после фи) → залог Aave. Усреднение ETH вниз.' },
+    { id: 'eth-lp1', zone: 'growth', asset: 'ETH', label: 'ETH (LP1)', qty: 18.28907466, qtyBefore1203: 25.3217, entryPrice: 4838, entryDate: '2024-11-15', protocol: 'Aave v3', chain: 'Arbitrum', note: 'Первый залог на Aave' },
+    { id: 'eth-lp2', zone: 'growth', asset: 'ETH', label: 'ETH (LP2)', qty: 10.34390084, qtyBefore1203: 14.3214, entryPrice: 3875, entryDate: '2025-02-10', protocol: 'Aave v3', chain: 'Arbitrum', note: 'Второй транш ETH в залог' },
+    { id: 'eth-sep', zone: 'growth', asset: 'ETH', label: 'ETH (отдельный)', qty: 8.8658499, qtyBefore1203: 12.275, entryPrice: 2022, entryDate: '2025-08-20', protocol: 'Aave v3', chain: 'Arbitrum', note: 'Докупка ETH по $2,022' },
+    { id: 'eth-dca-0606', zone: 'growth', asset: 'ETH', label: 'ETH (DCA 05.06.2026)', qty: 4.64975005, qtyBefore1203: 6.4377, entryPrice: 1551.8, entryDate: '2026-06-05', protocol: 'Aave v3', chain: 'Arbitrum', txHash: '0xf5968bc9951845dc30f8959a79dd60306fb3f47f4dd981fdfb9de5af9b298d14', note: 'Ранний DCA $10K: USDT Bybit → 6.44412 ETH @ $1,551.8 → вывод Arbitrum (0xb4876897, дошло 6.4377 после фи) → залог Aave. Усреднение ETH вниз.' },
     { id: 'btc-native-1', zone: 'growth', asset: 'BTC', label: 'BTC (слой 1, 18.12.2025)', qty: 0.02361933, entryPrice: 86064.95, entryDate: '2025-12-18', protocol: 'Aave v3 (WBTC)', chain: 'Arbitrum', txHash: 'd071ca740319d8202adb8c940d17505458f79b0ad9ea61a66cf1c5b22bc31795', note: 'Первый слой BTC (врапнут в WBTC и заведён в залог Aave 2026-06-05)' },
     { id: 'btc-native-2', zone: 'growth', asset: 'BTC', label: 'BTC (слой 2, 20.03.2026)', qty: 0.00773753, entryPrice: 69871.45, entryDate: '2026-03-20', protocol: 'Aave v3 (WBTC)', chain: 'Arbitrum', txHash: '77eaa827a091f8a9c623401bacd3bbd3621f22c15d316fb53b6915ced350aeb7', note: 'Второй слой BTC — за час до запуска CGS-цикла' },
     { id: 'btc-native-3', zone: 'growth', asset: 'BTC', label: 'BTC (слой 3, 19.05.2026)', qty: 0.00802941, entryPrice: 76952.21, entryDate: '2026-05-19', protocol: 'Aave v3 (WBTC)', chain: 'Arbitrum', txHash: '091bff4b9a93613c4c3003ba18e235b006676342e7b71bd7e98288e1d5a58bc9', note: 'Третий слой BTC (врапнут в WBTC и заведён в залог Aave 2026-06-05)' },
@@ -764,12 +770,14 @@ const CONFIG = {
     { id: 'btc-dca-0814', zone: 'growth', asset: 'BTC', label: 'BTC (DCA слой 5, 14.08.2026)', qty: 0.1586343, entryPrice: 63038, entryDate: '2026-08-14', protocol: 'Aave v3 (WBTC)', chain: 'Arbitrum', txHash: '0x2c99508ea21f90a7ba7beb1341892f70fb9d59644935cb0c7042062b1318ed63', note: 'DCA август $10K: 10,000.000348 USDT0 → 0.1586343 WBTC @ $63,038 (CoW Swap, tx 0x9f19dd91, 18:42:53 UTC) → supply Aave (18:44:06 UTC). Итого WBTC в Aave: 0.4908933. Stability была ровно 30% → весь DCA в Growth, 100% BTC (доля BTC в Growth 16.2% → 22.2%).' },
     { id: 'wbtc-gmcycle-1101', zone: 'growth', asset: 'BTC', label: 'WBTC (GM-цикл −7%, 01.11.2026)', qty: 0.06106155, entryPrice: 78015, entryDate: '2026-11-01', protocol: 'Aave v3 (WBTC)', chain: 'Arbitrum', txHash: '0x9b8710df6bd0574016bb77a4cbe2a5e6e36aba270fee7783a3247b728c527832', note: 'Триггер −7% от entry $2,482.31 (ETH $2,267, −8.7%): продано 3,690 GM BTC/USD в Pair mode (tx 0x9189abc1) → 0.06106155 WBTC → supply Aave 17:34:27 UTC. BTC ~$78,015. Итого WBTC в Aave: 0.5519821. Слой накопления BTC по Capital Growth.' },
     { id: 'wbtc-gmcycle-1111', zone: 'growth', asset: 'BTC', label: 'WBTC (GM-цикл −15%, 11.11.2026)', qty: 0.08624635, entryPrice: 73679, entryDate: '2026-11-11', protocol: 'Aave v3 (WBTC)', chain: 'Arbitrum', txHash: '0x7866ba2d3141395c7df03e4ab1147b3f092740a88bc365e5f0a0a4c6a1849280', note: 'Триггер −15% от entry $2,482.31 (ETH $2,061, −17.0%; пробит в ночь на 11.11): продано 2,617.76 GM BTC/USD (70% остатка) Single → 0.08624635 WBTC (GMX price impact +0.038%) → supply Aave 03:44:05 UTC. BTC $73,679. Итого WBTC в Aave: 0.63822845. Слой накопления BTC по Capital Growth.' },
-    { id: 'weth-gmcycle-1111', zone: 'growth', asset: 'ETH', label: 'WETH (GM-цикл −15%, 11.11.2026)', qty: 5.41129651, entryPrice: 2060.8, entryDate: '2026-11-11', protocol: 'Aave v3', chain: 'Arbitrum', txHash: '0x595003687a4bf8785bccca1f28a38f8c5b802c4ae452a84074927e4612fcb32f', note: 'Триггер −15%: продано 6,343.42 GM ETH/USD (70% остатка) Single → 5.41129651 WETH (price impact −0.044%) → supply Aave 03:43:34 UTC @ ETH $2,060.8. ETH остаётся ETH (решение 05.11: конвертация в BTC только на росте). Итого WETH в Aave: 63.8593. HF 1.47 → 1.57 (WETH) → 1.63 (WBTC).' },
+    { id: 'weth-gmcycle-1111', zone: 'growth', asset: 'ETH', label: 'WETH (GM-цикл −15%, 11.11.2026)', qty: 3.90841081, qtyBefore1203: 5.41129651, entryPrice: 2060.8, entryDate: '2026-11-11', protocol: 'Aave v3', chain: 'Arbitrum', txHash: '0x595003687a4bf8785bccca1f28a38f8c5b802c4ae452a84074927e4612fcb32f', note: 'Триггер −15%: продано 6,343.42 GM ETH/USD (70% остатка) Single → 5.41129651 WETH (price impact −0.044%) → supply Aave 03:43:34 UTC @ ETH $2,060.8. ETH остаётся ETH (решение 05.11: конвертация в BTC только на росте). Итого WETH в Aave: 63.8593. HF 1.47 → 1.57 (WETH) → 1.63 (WBTC).' },
     { id: 'btc-dca-1113', zone: 'growth', asset: 'BTC', label: 'BTC (DCA слой 6, 13.11.2026)', qty: 0.14420694, entryPrice: 69345, entryDate: '2026-11-13', protocol: 'Aave v3 (WBTC)', chain: 'Arbitrum', txHash: '0x15f124b75342b269413990b89e3534f053057be7edfd9bfc12f50c533186544d', note: 'DCA ноябрь $10K (DCA #9): 10,000 USDT0 → 0.14420694 WBTC @ $69,345 all-in (CoW Swap, tx 0xf7d95e9e, 12:37:55 UTC) → supply Aave (12:38:19 UTC). Итого WBTC в Aave: 0.78243838. ETH $1,960 (−21% от entry), BTC $69.4K. Stability 34% ≥ цели 30-35% → DCA в Growth, 100% BTC (цель накопления BTC). План «пожарный слой USDC в Aave» от 05.11 отменён 13.11: пропорция уже на 65/35, задержка действия −30% до 10.12 допустима; аварийное правило: HF < 1.35 → продать PT, погасить до HF 1.5.' },
-    { id: 'weth-gmcycle-1115', zone: 'growth', asset: 'ETH', label: 'WETH (GM-цикл −30%, 15.11.2026)', qty: 1.230979070263033, entryPrice: 1777.48, entryDate: '2026-11-15', protocol: 'Aave v3', chain: 'Arbitrum', txHash: '0xa110a8c24776d9bc9778f10fca42dc248e996b7457c421b9340ae9930428c307', note: 'Триггер −30% по часам ETH ($1,737.62 от entry $2,482.31; минимум ETH $1,711 в 01:45 UTC): продано 1,340 GM ETH/USD = остаток 2,718.62 × доля ETH в пуле 49.3% Single (ордер 0xc4e8c641 02:14:40, исполнение 0xf2dfce09 02:14:44 UTC, price impact −0.050%, fee 0) → 1.230979 WETH @ $1,777.48 → supply Aave 02:15:54 UTC, 81% LTV (не e-mode). WETH в Aave 63.865 → 65.096. HF 1.48 → 1.50.' },
+    { id: 'weth-gmcycle-1115', zone: 'growth', asset: 'ETH', label: 'WETH (GM-цикл −30%, 15.11.2026)', qty: 0.88909781, qtyBefore1203: 1.230979070263033, entryPrice: 1777.48, entryDate: '2026-11-15', protocol: 'Aave v3', chain: 'Arbitrum', txHash: '0xa110a8c24776d9bc9778f10fca42dc248e996b7457c421b9340ae9930428c307', note: 'Триггер −30% по часам ETH ($1,737.62 от entry $2,482.31; минимум ETH $1,711 в 01:45 UTC): продано 1,340 GM ETH/USD = остаток 2,718.62 × доля ETH в пуле 49.3% Single (ордер 0xc4e8c641 02:14:40, исполнение 0xf2dfce09 02:14:44 UTC, price impact −0.050%, fee 0) → 1.230979 WETH @ $1,777.48 → supply Aave 02:15:54 UTC, 81% LTV (не e-mode). WETH в Aave 63.865 → 65.096. HF 1.48 → 1.50.' },
     { id: 'wbtc-gmcycle-1203', zone: 'growth', asset: 'BTC', label: 'WBTC (GM-цикл −30% BTC, 03.12.2026)', qty: 0.02158445, entryPrice: 54228, entryDate: '2026-12-03', protocol: 'Aave v3 (WBTC)', chain: 'Arbitrum', txHash: '0xe7bd4effb4314f0b6fed9af68c11e848341483b028740b6f96596ba4a601e9ec', note: 'Триггер −30% по часам BTC ($55,373 от entry $79,104.69; BTC $54.2K, −31.4%, за сутки −9.4%): продано 556 GM BTC/USD = остаток 1,121.90 × доля BTC в пуле 49.6% Single (ордер 0x1fffe87b 15:47:58, исполнение 0x1e89633f 15:48:02 UTC, price impact −0.014%, fee 0) → 0.02158445 WBTC @ ~$54,228 → supply Aave 15:48:59 UTC. WBTC в Aave 0.78244398 → 0.80402843. HF 1.33 → 1.345.' },
-    { id: 'eth-clmm-fees-0719', zone: 'growth', asset: 'ETH', label: 'ETH (CLMM fees 07.2026)', qty: 0.3534, entryPrice: 1867.45, entryDate: '2026-07-19', protocol: 'Aave v3', chain: 'Arbitrum', txHash: '0x6d0866a9d19659dfe95899ec7618167286823a7f7988ee0c3c16417cb21179a2', note: 'Собранные комиссии CLMM #5150479 (0.185893 ETH + 312.66 USDC), USDC свапнут в ETH @ ~$1,867 (tx 0x504fc8f7). Лежали на Base до 13.09.2026, затем Across → Arbitrum → залог Aave (tx 0x558c4a71).' },
-    { id: 'eth-clmm-fees-0913', zone: 'growth', asset: 'ETH', label: 'ETH (CLMM fees 09.2026)', qty: 0.17952, entryPrice: 2514, entryDate: '2026-09-13', protocol: 'Aave v3', chain: 'Arbitrum', txHash: '0x558c4a712773a883c2a75b160752b5dff8a4d708b6fb9b9c8fe288a05c3e270a', note: 'Комиссии CLMM #5150479 за 55.4 дн (APR 12.6%): 0.08986 ETH + 224.81 USDC ≈ $451 (collect 0x0cb5f751). USDC свапнут в 0.08966 ETH @ $2,507 (tx 0x22f84469). Всё → Across → Arbitrum → залог Aave. Прибыль Yield → Growth, без продажи крипты.' },
+    { id: 'btc-swap-1203', zone: 'growth', asset: 'BTC', label: 'WBTC (ETH → BTC, транш 1, 03.12.2026)', qty: 0.48109362, entryPrice: 55000.01, entryDate: '2026-12-03', protocol: 'Aave v3 (WBTC)', chain: 'Arbitrum', txHash: '0x68a15935094ab26a940eebf375e034ff1c26569a07a1feabce1909bca7876e9e', note: '1-й транш перехода ETH → BTC (решение 1): обмен залога в Aave (CoW), 18.2 WETH → 0.53535794 WBTC all-in, 16:04:36 UTC, tx 0x68a15935. Курс обмена 1 ETH = 0.029415 BTC (рынок: ETH $1,617.84, BTC $54,821, 1 ETH = 0.029512 BTC; в плановую дату 16.11 было 0.027937). ETH-лоты списаны пропорционально (все лоты × 0.722269), средняя цена ETH не изменилась. Доля от своих ETH-лотов и лотов комиссий CLMM.' },
+    { id: 'wbtc-gmcycle-swap-1203', zone: 'growth', asset: 'BTC', label: 'WBTC (ETH → BTC, транш 1, доля GM-циклов)', qty: 0.05426432, entryPrice: 55000.01, entryDate: '2026-12-03', protocol: 'Aave v3 (WBTC)', chain: 'Arbitrum', txHash: '0x68a15935094ab26a940eebf375e034ff1c26569a07a1feabce1909bca7876e9e', note: 'Часть 1-го транша ETH → BTC, пришедшая из заёмных ETH-лотов GM-циклов (1.8448 ETH из 18.2). Долг по ним остаётся.' },
+    { id: 'eth-clmm-fees-0719', zone: 'growth', asset: 'ETH', label: 'ETH (CLMM fees 07.2026)', qty: 0.2552498, qtyBefore1203: 0.3534, entryPrice: 1867.45, entryDate: '2026-07-19', protocol: 'Aave v3', chain: 'Arbitrum', txHash: '0x6d0866a9d19659dfe95899ec7618167286823a7f7988ee0c3c16417cb21179a2', note: 'Собранные комиссии CLMM #5150479 (0.185893 ETH + 312.66 USDC), USDC свапнут в ETH @ ~$1,867 (tx 0x504fc8f7). Лежали на Base до 13.09.2026, затем Across → Arbitrum → залог Aave (tx 0x558c4a71).' },
+    { id: 'eth-clmm-fees-0913', zone: 'growth', asset: 'ETH', label: 'ETH (CLMM fees 09.2026)', qty: 0.1296617, qtyBefore1203: 0.17952, entryPrice: 2514, entryDate: '2026-09-13', protocol: 'Aave v3', chain: 'Arbitrum', txHash: '0x558c4a712773a883c2a75b160752b5dff8a4d708b6fb9b9c8fe288a05c3e270a', note: 'Комиссии CLMM #5150479 за 55.4 дн (APR 12.6%): 0.08986 ETH + 224.81 USDC ≈ $451 (collect 0x0cb5f751). USDC свапнут в 0.08966 ETH @ $2,507 (tx 0x22f84469). Всё → Across → Arbitrum → залог Aave. Прибыль Yield → Growth, без продажи крипты.' },
     // Yield Zone — Borrowed stables
     { id: 'gm-btc', zone: 'yield', asset: 'GM-BTC/USD', label: 'GM BTC/USD', costBasis: 1202.71, qty: 565.901, entryDate: '2026-06-05', protocol: 'GMX v2', chain: 'Arbitrum', txHash: '0x7123e5f0d9ed9fb11c206ee714b42a3c37bad78bb9d6d38fb2e1925a56341bc8', txHashSell: '0x9189abc1201adc1ab26892d38a46df3b5c0db59a57cff4acae0aa2d0d777e0e1', txHashSell2: '0x284d830ad2aea696494286e0dcc1df072dc04fbb8de43773a06764dc8e90c554', txHashSell3: '0x1e89633f690aaf7a265be36a917eb247443313243b39b6822f280cae881598da', note: 'Откуп GM после CGS-цикла (15,796.75 USDC → 7,432 GM). 2026-11-01 триггер −7%: продано 3,690 GM Pair → 0.06106155 WBTC в залог + 4,441.59 USDC → GM ETH. 2026-11-11 триггер −15%: продано 2,617.76 GM (70% остатка) Single → 0.08624635 WBTC в залог Aave. 2026-12-03 триггер −30% по часам BTC ($55,373): продано 556 GM (остаток × доля BTC 49.6%) Single → 0.02158445 WBTC в залог Aave. Остаток 565.90 GM, cost basis $1,202.71, ждёт −50% по BTC ($39,552).' },
     { id: 'gm-eth', zone: 'yield', asset: 'GM-ETH/USD', label: 'GM ETH/USD', costBasis: 2575.36, qty: 1378.6156, txHashSell2: '0xf2dfce09c5059fe1ae804434c48fe2189abac5baa3ab79f9df6388ed8390c341', entryDate: '2026-09-01', protocol: 'GMX v2', chain: 'Arbitrum', txHash: '0x7ddace69edb0680a19aa14af27f5094b22a7fa8f46cfcf4d2924c316eb60e18b', txHash2: '0xe458af6e9273e1fb6e912e07d665f023a4789d86eb6bdc9a3b373e97a7516a85', txHashSell: '0xa4747382f105f1beff29ba80f2eacc70abc7ccee53bd6c51869533697eb6ebcd', note: 'Переоткрыта 2026-09-01 (12,487 USDC → 6,646.8978 GM) + докупка 2026-11-01 (4,441.59 USDC → 2,415.1377 GM), итого 9,062.0355 GM, cost $16,928.59. 2026-11-11 триггер −15%: продано 6,343.42 GM (70% остатка) Single → 5.41129651 WETH в залог Aave. Остаток 2,718.6155 GM, cost basis $5,078.58. 2026-11-15 триггер −30% по часам ETH: продано 1,340 GM (остаток × доля ETH 49.3%) Single → 1.230979 WETH в залог Aave. Остаток 1,378.6156 GM (долларовая часть), cost $2,575.36, ждёт −50% ($1,241.16).' },
@@ -868,6 +876,7 @@ const CONFIG = {
     { date: '2026-11-15', type: 'deposit', asset: 'ETH', amount: 1.230979070263033, price: 1777.48, usd: 2188.04, zone: 'growth', chain: 'Arbitrum', txHash: '0xa110a8c24776d9bc9778f10fca42dc248e996b7457c421b9340ae9930428c307', note: 'Supply 1.230979 WETH из GM-цикла −30% → залог Aave (02:15:54 UTC, block 524335048), 81% LTV (не e-mode). WETH в Aave 63.865 → 65.096. HF 1.48 → 1.50 (на 02:20 UTC 1.52 при ETH $1,797), LTV 54.8%. CLMM не закрывали: по Уроку 4 и Ивану (АМА 16.11.2025) остановка CLMM на −30% от цены открытия каждой позиции: Uniswap #5150479 $1,480.89, Aero #18771 $1,693.57, обе не достигнуты.' },
     { date: '2026-12-03', type: 'sell', asset: 'GM-BTC/USD', amount: 556, price: 2.1052, usd: 1170.47, zone: 'yield', chain: 'Arbitrum', txHash: '0x1e89633f690aaf7a265be36a917eb247443313243b39b6822f280cae881598da', txHashOrder: '0x1fffe87bb5843deb9b7cd4979f6bca8eb666b4efad0608842ff223aed6298dce', note: 'Триггер −30% по часам BTC ($55,373) пробит 03.12 (BTC $53.8-54.4K, −31.4…−32.0% от entry $79,104.69, за сутки −9.4%). По решениям 3 и 9: остаток GM BTC × фактическая доля BTC в пуле, Single, без 48ч. Продано 556 GM = 1,121.90 × 49.6% (ордер 15:47:58, исполнен 15:48:02 UTC, block 529815769), получено 0.02158445 WBTC (0.01076967 + 0.01081478) @ ~$54,228 = $1,170.47, price impact −0.014%, fee 0. Cost basis проданной части $1,181.69 → realized −$11. Остаток GM BTC 565.901 (cost $1,202.71) ждёт −50% по BTC ($39,552). Действие по Stability (30% зоны → GM BTC/USDC) отложено до погашения PT 10.12 (принятый 13.11 риск). Aero не закрывали: решение Алекса 03.12 - держать, закрыть при HF < 1.30 или ETH ≤ $1,543.' },
     { date: '2026-12-03', type: 'deposit', asset: 'BTC', amount: 0.02158445, price: 54228, usd: 1170.47, zone: 'growth', chain: 'Arbitrum', txHash: '0xe7bd4effb4314f0b6fed9af68c11e848341483b028740b6f96596ba4a601e9ec', note: 'Supply 0.02158445 WBTC из GM-цикла −30% по BTC → залог Aave (15:48:59 UTC, block 529815994). WBTC в Aave 0.78244398 → 0.80402843. HF 1.329 → 1.345 (ETH $1,602, BTC $54,388), LTV 62.0%, залог $148,058, долг $91,822.' },
+    { date: '2026-12-03', type: 'swap', asset: 'ETH→BTC', amount: 18.2, price: 1617.84, usd: 29444.69, zone: 'growth', chain: 'Arbitrum', txHash: '0x68a15935094ab26a940eebf375e034ff1c26569a07a1feabce1909bca7876e9e', note: '1-й транш перехода ETH → BTC (решение 1, план 16-17.11, исполнен 03.12 в 16:04:36 UTC, block 529819718). Обмен залога в Aave через CoW: 18.2 WETH → 0.53535794 WBTC после всех комиссий (котировка 0.53676, издержки $73.52 = 0.25%). Курс обмена: 1 ETH = 0.029415 BTC (1 BTC = 34.00 ETH). Рынок в момент обмена: ETH $1,617.84, BTC $54,821.07, 1 ETH = 0.029512 BTC; в плановую дату 16.11 было 0.027937 (за те же 18.2 ETH вышло бы 0.508 BTC, сейчас на 0.027 BTC больше). В Aave: WETH 65.1252 → 46.9252, WBTC 0.80402843 → 1.33938637. HF 1.350 → 1.351 (цены подросли; чистый эффект обмена −0.02), порог ликвидации залога 83.4% → 83.0%. ETH-лоты списаны пропорционально по средней $3,468: cost проданного $63,118, получено $29,445 → записанный результат −$33,673. Осталось перевести около 36.5 ETH двумя траншами (следующий около 03.01.2027, пересчёт по живым данным; в ETH остаётся 10% своего капитала).' },
   ],
 
   // ======= CGS MODEL PARAMETERS =======
@@ -1006,8 +1015,16 @@ const CONFIG = {
     { date: '2026-11-05', asset: 'Мосты Base→Arc (Relay WETH + CCTP USDC)', pnl: -35.89, note: 'Relay: 1.908442 → 1.893631 WETH, издержки 0.014811 WETH ≈ $35.84 (0.78%). CCTP: 7,475.9735 → 7,475.9238 USDC, $0.05. Цена входа в Aero-тест.' },
     { date: '2026-11-15', asset: 'GM-ETH/USD', pnl: -315, note: 'Триггер −30% по часам ETH: продано 1,340 GM (остаток × доля ETH 49.3%) за $2,188.04 (1.230979 WETH, Single) vs cost $2,503.22. WETH → залог Aave.' },
     { date: '2026-12-03', asset: 'GM-BTC/USD', pnl: -11, note: 'Триггер −30% по часам BTC: продано 556 GM (остаток × доля BTC 49.6%) за $1,170.47 (0.02158445 WBTC, Single) vs cost $1,181.69. WBTC → залог Aave.' },
+    { date: '2026-12-03', asset: 'ETH → BTC (транш 1, 18.2 ETH)', pnl: -33673, note: 'Обмен залога 18.2 WETH → 0.53535794 WBTC. Проданные ETH-лоты: cost $63,118 (средняя $3,468) против $29,445 по цене обмена $1,617.84. Это запись старой покупки ETH, а не цена обмена: правильность самого обмена смотреть в карточке «Переход ETH → BTC».' },
   ],
   // ======= ЛОГ GM-ЦИКЛОВ (слои накопления BTC по методичке) =======
+  // ======= ПЕРЕХОД ETH → BTC (решение 1): транши обмена залога. Карточка «Переход ETH → BTC» сравнивает, сколько стоят полученные BTC и сколько стоили бы оставленные ETH =======
+  ethToBtc: {
+    plannedRatio: 0.027937, plannedDate: '2026-11-16', // курс в плановую дату 1-го транша: ETH $1,808.36 / BTC $64,729.79
+    tranches: [
+      { n: 1, date: '2026-12-03', time: '16:04:36 UTC', eth: 18.2, btc: 0.53535794, ethPrice: 1617.84, btcPrice: 54821.07, marketRatio: 0.029512, costUsd: 73.52, txHash: '0x68a15935094ab26a940eebf375e034ff1c26569a07a1feabce1909bca7876e9e' },
+    ],
+  },
   // ======= ИСПОЛНЕННЫЕ УРОВНИ ПАДЕНИЯ (по часам) — ✅ ставится только по этому списку =======
   triggersExecuted: {
     eth: { '-7': '01.11', '-15': '11.11', '-30': '15.11' }, // −7% 01.11 исполнен продажей GM BTC (по часам ETH, отклонение); −15% 11.11 GM ETH 70% остатка; −30% 15.11 GM ETH 1,340 GM
@@ -3659,6 +3676,38 @@ function renderRealizedPnL() {
   el.innerHTML = html;
 }
 
+function renderEthToBtc() {
+  const el = document.getElementById('ethToBtcCard');
+  if (!el) return;
+  const cfg = CONFIG.ethToBtc || {}, tr = cfg.tranches || [];
+  const ethP = state.prices.ETH, btcP = state.prices.BTC;
+  if (!tr.length) { el.innerHTML = '<span class="loading-text">Траншей пока нет</span>'; return; }
+  const col = v => v >= 0 ? 'var(--green)' : 'var(--red)';
+  const sgn = v => (v >= 0 ? '+' : '−') + '$' + fmt(Math.abs(v), 0);
+  const nowRatio = ethP && btcP ? ethP / btcP : null;
+  let totBtcVal = 0, totEthVal = 0, html = '';
+  tr.forEach(t => {
+    const rate = t.btc / t.eth;
+    const btcVal = btcP ? t.btc * btcP : null, ethVal = ethP ? t.eth * ethP : null;
+    const diff = btcVal != null && ethVal != null ? btcVal - ethVal : null;
+    if (diff != null) { totBtcVal += btcVal; totEthVal += ethVal; }
+    html += `<div style="border-left:2px solid var(--border); padding-left:12px; margin-bottom:12px;">
+      <div style="font-size:13px; font-weight:600;">Транш ${t.n} · ${t.date} · ${fmt(t.eth, 2)} ETH → ${fmt(t.btc, 4)} BTC</div>
+      <div style="font-size:12px; color:var(--dim); line-height:1.7;">
+        Курс обмена: 1 ETH = <strong style="color:var(--text)">${rate.toFixed(5)} BTC</strong> (1 BTC = ${fmt(1 / rate, 2)} ETH)<br>
+        Цены при обмене: ETH $${fmt(t.ethPrice, 0)} · BTC $${fmt(t.btcPrice, 0)}<br>
+        Курс сейчас: 1 ETH = ${nowRatio ? nowRatio.toFixed(5) : '—'} BTC${nowRatio ? ` (${nowRatio < rate ? 'ETH подешевел к BTC' : 'ETH подорожал к BTC'} на ${fmt(Math.abs(nowRatio / rate - 1) * 100, 1)}%)` : ''}<br>
+        Полученные BTC сейчас: <span style="color:var(--text)">${btcVal != null ? fmtUSD(btcVal) : '—'}</span> · эти же ETH стоили бы: <span style="color:var(--text)">${ethVal != null ? fmtUSD(ethVal) : '—'}</span>
+      </div>
+      ${diff != null ? `<div style="font-size:13px; font-weight:600; color:${col(diff)}">${sgn(diff)} (${diff >= 0 ? '+' : '−'}${fmt(Math.abs(diff / ethVal * 100), 1)}%) ${diff >= 0 ? '· обмен в плюсе' : '· пока выгоднее было держать ETH'}</div>` : ''}
+    </div>`;
+  });
+  const tot = totBtcVal - totEthVal;
+  html = `<div style="display:flex; align-items:baseline; gap:8px; margin-bottom:12px;"><span style="font-size:24px; font-weight:600; color:${col(tot)}">${sgn(tot)}</span><span style="font-size:11px; color:var(--dim)">результат перехода: BTC сейчас минус «если бы остался в ETH»</span></div>` + html;
+  html += `<div style="font-size:11px; color:var(--dim); line-height:1.6;">Плюс = обмен был верным, минус = выгоднее было держать ETH. Издержки обмена уже учтены в полученных BTC. Для справки: в плановую дату ${cfg.plannedDate || ''} курс был 1 ETH = ${cfg.plannedRatio ? cfg.plannedRatio.toFixed(5) : '—'} BTC. Убыток по старым ETH-лотам записан отдельно, в «Реализованный P&L».</div>`;
+  el.innerHTML = html;
+}
+
 function renderGrowthAccum() {
   const el = document.getElementById('growthAccum');
   if (!el) return;
@@ -3711,6 +3760,7 @@ function renderAnalytics() {
   renderCGSModel();
   renderTxHistory();
   renderRealizedPnL();
+  renderEthToBtc();
   renderGrowthAccum();
   renderGMCycles();
 }
