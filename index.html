@@ -414,8 +414,14 @@
 
   <!-- Pendle PT Position -->
   <div class="card">
-    <div class="card-title"><span class="icon">🟣</span> <a href="https://app.pendle.finance/trade/markets/0x90b70c407f1077f8eb92bf423b44cd92329b737a/swap?view=pt&amp;chain=ethereum" target="_blank" style="color:var(--dim);text-decoration:none;text-transform:uppercase;letter-spacing:1px;">Pendle — PT-reUSDe ↗</a></div>
+    <div class="card-title"><span class="icon">🟣</span> <a href="https://app.pendle.finance/trade/markets/0x899b60ae42ae741644bfad6040b4d26042ffaa68/swap?view=pt&amp;chain=ethereum" target="_blank" style="color:var(--dim);text-decoration:none;text-transform:uppercase;letter-spacing:1px;">Pendle — PT-reUSDe ↗</a></div>
     <div id="pendlePosition"><span class="loading-text">Загрузка...</span></div>
+  </div>
+
+  <!-- Morpho vault (Stability, ликвидный резерв) -->
+  <div class="card">
+    <div class="card-title"><span class="icon">🔵</span> <a href="https://app.morpho.org/arbitrum/vault/0x390c1bb01F3F627144a40617e287d4cE3D5aBCfa" target="_blank" style="color:var(--dim);text-decoration:none;text-transform:uppercase;letter-spacing:1px;">Morpho — Gauntlet USDG Premium ↗</a></div>
+    <div id="morphoPosition"><span class="loading-text">Загрузка...</span></div>
   </div>
 
   <!-- Triggers -->
@@ -610,7 +616,7 @@ if (sessionStorage.getItem('defi_auth') === '1') {
 <script>
 // ======= CONFIGURATION =======
 const CONFIG = {
-  buildId: '2026-12-11.3',   // видно на карточке «Бенчмарк» — чтобы по скриншоту было ясно, какая сборка
+  buildId: '2026-12-11.4',   // видно на карточке «Бенчмарк» — чтобы по скриншоту было ясно, какая сборка
   wallet: '0x50E779Be63945354414162a05416E48DEDB8376E',
   btcWallet: 'bc1qn576x99g0devh8cnf0d45kradm5t06j4x2g9cp',
   rpc: 'https://arbitrum-one-rpc.publicnode.com',
@@ -633,6 +639,14 @@ const CONFIG = {
   // GMX Reader + DataStore for GM token pricing
   gmxReader: '0x23D4Da5C7C6902D4C86d551CaE60d5755820df9E',
   gmxDataStore: '0xFD70de6b91282D8017aA4E741e9Ae325CAb992d8',
+  // ===== 11.12.2026: GM BTC/USD куплен из сети Ethereum (GMX multichain). Токен GM лежит в Ethereum, а не в Arbitrum =====
+  gmBTCUSD_eth: '0x91dd54AA8BA9Dfde8b956Cfb709a7c418f870e21', // GM: BTC/USD [WBTC-USDC] как токен в Ethereum
+  gmxAccountUSDCKey: '0xdb27f025f01fd9894a372a68d538c4af10b771df6c5dbdb5efd0c08a9ed1445c', // DataStore: баланс USDC на счёте GMX (GMX Account) этого кошелька
+  // Свои GM (Stability): в пропорции 70/30 считаются в Stability, а не в Yield. Разделение как у PT: по происхождению денег.
+  gmOwn: { qty: 10336.290119, cost: 20331.75, date: '2026-12-11', txHash: '0x7e1a99c2662236770dad8179e6ecf3cdf9e36ad79a611262dcad138d0f0826a8', note: '30% Stability по триггеру BTC −30% (курс, Урок 4). Отправлено 20,537 USDC, 205.25 USDC осталось на счёте GMX.' },
+  USDG: '0x004B506865409877C9fA29bfb1ebA929984B9bbC', // USDG (Paxos) в Arbitrum
+  // Morpho: ликвидный резерв Stability (40%, под триггер BTC −50%). deposited = сколько USDG внесено (обновлять при каждом депозите/выводе)
+  morpho: { vault: '0x390c1bb01F3F627144a40617e287d4cE3D5aBCfa', name: 'Gauntlet USDG Premium', chain: 'Arbitrum', deposited: 0, date: null, txHash: null, planned: 27377.120119 },
   // GM market structures (indexToken, longToken, shortToken)
   gmBTCMarket: {
     marketToken: '0x47c031236e19d024b42f8AE6780E44A573170703',
@@ -654,13 +668,13 @@ const CONFIG = {
   USDT: '0xFd086bC7CD5C481DCC9C85ebE478A1C0b69FCbb9',
   ARB: '0x912CE59144191C1204E64559FE8253a0e49E6548',
   // GM pool entry costs (from History)
-  gmBTCEntryCost: 0, // 2026-12-05: позиция ЗАКРЫТА. Остаток 565.90 GM продан Single по правилу HF < 1.3 (Урок 4): 0.02481769 WBTC ≈ $1,074.61 vs cost $1,202.71, realized −$128, tx 0x57f11ac9. Ранее: USD cost basis ОСТАТКА GM BTC/USD: 565.90 GM. Было 15,791 за 7,429.66 GM (откуп 2026-06-05); 2026-11-01 триггер −7%: продано 3,690 GM (cost $7,843, получено $9,204, realized +$1,361); 2026-11-11 триггер −15%: продано 2,617.76 GM = 70% остатка (cost $5,563.60, получено $6,354.57 в WBTC Single, realized +$791, tx 0x284d830a). 2026-12-03 триггер −30% по часам BTC: продано 556 GM = остаток 1,121.90 × доля BTC в пуле 49.6% (cost $1,181.69, получено $1,170.47 = 0.02158445 WBTC Single, realized −$11, tx 0x1e89633f). Остаток 565.90 GM ждёт −50% по BTC ($39,552).
+  gmBTCEntryCost: 20331.75, // 11.12.2026: НОВАЯ позиция на СВОИ (Stability, триггер BTC −30%): 10,336.290119 GM за 20,331.75 USDC, см. gmOwn. Прежняя: 2026-12-05 позиция ЗАКРЫТА. Остаток 565.90 GM продан Single по правилу HF < 1.3 (Урок 4): 0.02481769 WBTC ≈ $1,074.61 vs cost $1,202.71, realized −$128, tx 0x57f11ac9. Ранее: USD cost basis ОСТАТКА GM BTC/USD: 565.90 GM. Было 15,791 за 7,429.66 GM (откуп 2026-06-05); 2026-11-01 триггер −7%: продано 3,690 GM (cost $7,843, получено $9,204, realized +$1,361); 2026-11-11 триггер −15%: продано 2,617.76 GM = 70% остатка (cost $5,563.60, получено $6,354.57 в WBTC Single, realized +$791, tx 0x284d830a). 2026-12-03 триггер −30% по часам BTC: продано 556 GM = остаток 1,121.90 × доля BTC в пуле 49.6% (cost $1,181.69, получено $1,170.47 = 0.02158445 WBTC Single, realized −$11, tx 0x1e89633f). Остаток 565.90 GM ждёт −50% по BTC ($39,552).
   gmBTCRealizedPnL: -1941, // realized при продаже старого GM BTC/USD 2026-06-05 (получено ~$31,791 = 0.2634 BTC + 15,811 USDC vs вход $33,732). tx sell 0x87b20f02...
   gmETHEntryCost: 0, // 2026-12-05: позиция ЗАКРЫТА. Остаток 1,378.6156 GM продан Single по правилу HF < 1.3 (Урок 4): 1.45326062 WETH ≈ $1,979.34 vs cost $2,575.36, realized −$596, tx 0xb64d82c3. Ранее: cost basis ОСТАТКА GM ETH/USD: 1,378.6156 GM. 2026-11-15 триггер −30% по часам ETH: продано 1,340 GM = остаток 2,718.6156 × доля ETH в пуле 49.3% (cost $2,503.22, получено $2,188.04 = 1.230979 WETH Single, realized −$315, tx 0xf2dfce09). До этого: 2,718.6155 GM. Было 16,928.59 за 9,062.0355 GM (12,487 переоткрытие 2026-09-01 + 4,441.59 докупка 2026-11-01); 2026-11-11 триггер −15%: продано 6,343.42 GM = 70% остатка (cost $11,850.01, получено $11,151.55 в WETH Single, realized −$698, tx 0xa4747382). Прошлая позиция ($21,948) закрыта 2026-05-19 → CLMM Base, realized +$236.
   gmETHEntryDate: '2026-09-01', // дата входа в ТЕКУЩИЙ GM ETH/USD — для расчёта комиссий отдельно от BTC-пула
   gmETHClosedDate: '2026-12-05', // оба GM закрыты 05.12.2026 по правилу HF < 1.3
   gmETHRealizedPnL: 236, // +$236 realized при продаже прошлого GM-ETH (продал $22,184 vs вход $21,948)
-  gmEntryDate: '2026-06-05', // дата входа в ТЕКУЩИЙ GM BTC/USD (откуп после CGS-цикла)
+  gmEntryDate: '2026-12-11', // дата входа в ТЕКУЩИЙ GM BTC/USD (свои, Stability; прежний вход 2026-06-05 закрыт 05.12)
   gmEntryTimestamp: 1780682198, // UNIX timestamp откупа GM (2026-06-05T17:56:38Z, tx 0x7123e5f0)
   gmEntryTxHash: '0x7123e5f0d9ed9fb11c206ee714b42a3c37bad78bb9d6d38fb2e1925a56341bc8',
   assemblyDate: '2026-03-20', // ИСХОДНАЯ дата сборки портфеля (первый GM-пул) — для подписи «точки сборки». НЕ путать с gmEntryDate (дата текущего GM, для комиссий).
@@ -725,13 +739,13 @@ const CONFIG = {
   aeroClmmEntryETHPrice: 2419.39,
   aeroCoingeckoId: 'aerodrome-finance', // цена AERO для оценки эмиссии
   // Pendle PT-reUSDe (Ethereum mainnet)
-  pendlePT_reUSDe: '0x2ae4f59e500b6ddeb88c480edf277eda54a00205', // PT-reUSDe-10DEC2026 (Roll over из 25JUN, tx 0x5f9793c2, 2026-06-27)
+  pendlePT_reUSDe: '0xb47e4d803e3bc8bc3c1544bfdf0edb029a6ad120', // PT-reUSDe-20MAY2027, куплен 11.12.2026 за 20,537 USDC (tx 0x3939a391). Прежний PT-reUSDe-10DEC2026 0x2ae4f59e…0205 продан 11.12.2026
   pendlePT_reUSDe_decimals: 18,
-  pendlePT_reUSDe_expiry: '2026-12-10',
+  pendlePT_reUSDe_expiry: '2027-05-20',
   // ВНИМАНИЕ: дублирует positions['pt-reusde-dec'].costBasis — при каждой докупке PT обновлять ОБА поля (13.09.2026 забыл — карточка показала DCA как прибыль +22%).
-  pendlePT_reUSDe_costBasis: 0, // ЗАКРЫТО 11.12.2026: свои 69,675.32 PT проданы за 68,457.06 USDC (tx 0x95eeca53), cost был 64,765.49, realized +3,691.57 (см. realizedPnL). История cost: Roll over $36,000.44 + докупка $9,983.39 (2026-06-27) + DCA июль $8,700 (2026-07-19, tx 0xd9ade62f) + DCA сентябрь $10,081.66 (2026-09-13, tx 0x5535124e). Итого 69,675.32 PT своих. Старый PT-25JUN погашен, realized +913.30 (см. realizedPnL).
+  pendlePT_reUSDe_costBasis: 20537, // 11.12.2026: 20,537 USDC → 21,907.52 PT-reUSDe-20MAY2027 (30% Stability, фикс, уровень −70%). Прежняя позиция ЗАКРЫТА 11.12.2026: свои 69,675.32 PT проданы за 68,457.06 USDC (tx 0x95eeca53), cost был 64,765.49, realized +3,691.57 (см. realizedPnL). История cost: Roll over $36,000.44 + докупка $9,983.39 (2026-06-27) + DCA июль $8,700 (2026-07-19, tx 0xd9ade62f) + DCA сентябрь $10,081.66 (2026-09-13, tx 0x5535124e). Итого 69,675.32 PT своих. Старый PT-25JUN погашен, realized +913.30 (см. realizedPnL).
   // Pendle API for PT price
-  pendleMarketId: '0x90b70c407f1077f8eb92bf423b44cd92329b737a',
+  pendleMarketId: '0x899b60ae42ae741644bfad6040b4d26042ffaa68', // рынок PT-reUSDe-20MAY2027 (прежний 10DEC2026: 0x90b70c40…737a)
 
   // ======= РАЗДЕЛЕНИЕ PT: свои (Stability) vs заёмные (резерв Yield Zone) =======
   // Методичка (capital-growth.md): заёмные средства делятся 40% GM / 30% CLMM /
@@ -797,6 +811,8 @@ const CONFIG = {
     // ЗАКРЫТА 05.12.2026: { id: 'aero-clmm-weth-usdc-arc', zone: 'yield', asset: 'Aero-CL-WETH/USDC', label: 'Aero CL50 WETH/USDC #18771 (Arc)', costBasis: 11886.72, entryDate: '2026-11-05', protocol: 'Aero CL (Slipstream)', chain: 'Arc', tokenId: 18771, tickSpacing: 50, feePct: 0.04, rangeLow: 1498.23, rangeHigh: 3219.56, openETHPrice: 2419.39, clmmStopPrice: 1693.57, entryETH: 1.889296, entryUSDC: 7315.771065, staked: true, txHash: '0x9aeaf14b850e3501d382e5f09a9175ba67bd0da2d6d89b27e698ce2ee7104827', note: 'Половина Uniswap CLMM ($11,683 + комиссии $427 = $12,110 на Base) → мосты Base→Arc (WETH через Relay, USDC через CCTP) → депозит 1.889296 WETH + 7,315.77 USDC = $11,886.72 @ ETH $2,419.39 (11:55:45 UTC, Arc block 29664255). NFT #18771 застейкан в gauge в той же tx: доход = эмиссия AERO (CoinGecko цена), комиссий свопов нет. Диапазон $1,498.23-$3,219.56 (ticks −203200/−195550). Остаток на кошельке Arc: 0.004335 WETH + 160.19 USDC (заёмные, Yield). Правила: AERO собирать раз в неделю → BTC в залог; за 3% до нижней границы (ETH ≤ $1,543) анстейк + второй диапазон из резерва (после 10.12); стоп −30% от цены открытия этой позиции: $1,693.57 (исправлено 15.11.2026, было «−30% по ETH закрывает оба CLMM»).' },
     // Stability Zone — Own stables
     // ЗАКРЫТА 11.12.2026 (продано 69,675.32 PT за 68,457.055512 USDC, tx 0x95eeca53; USDC на кошельке Ethereum, раскладка Stability впереди): { id: 'pt-reusde-dec', zone: 'stability', asset: 'PT-reUSDe', label: 'PT-reUSDe-10DEC2026', costBasis: 64765.49, qty: 69675.32, entryDate: '2026-06-27', protocol: 'Pendle', chain: 'Ethereum', txHash: '0x5f9793c2af049bf7f57c32efd9d151cbe8cf7adddcc6441ec55ba6376dd55d4b', txHash2: '0xfbd82bffc416b115bfe700147edca59a07c2a4907596ceb3d003d6c878441607', txHash3: '0xd9ade62f97624b6c7c204ba22e548861b616f8106678b5e20cb0d4a4e803fa16', note: 'Roll over PT-25JUN→10DEC (38,514.4 PT, $36,000.44, tx 0x5f9793c2) + докупка idle-стейблов (+11,307.3 PT, $9,983.39, tx 0xfbd82bff) + DCA июль (+9,389.43 PT, $8,700 USDT0 Arb cross-chain zap @ $0.9266, tx 0xd9ade62f, 2026-07-19). + DCA сентябрь (+10,464.19 PT, $10,081.66 USDT0 Arb cross-chain zap @ $0.9635, tx 0x5535124e → 0xa12497e8, 2026-09-13). Итого 69,675.32 PT своих. Погашение 10.12.2026 ≈ $69,675.' },
+    { id: 'pt-reusde-may27', zone: 'stability', asset: 'PT-reUSDe', label: 'PT-reUSDe-20MAY2027', costBasis: 20537, qty: 21907.520178722538, entryDate: '2026-12-11', protocol: 'Pendle', chain: 'Ethereum', txHash: '0x3939a391fbe03fa7ef86c9d14f36f48f54fa586751d5fcf6971cf7aaff6da06b', note: '30% Stability в фиксе (уровень −70%). 20,537 USDC → 21,907.52 PT (07:57:35 UTC), effective fixed APY 12.31% по курсу Re; к 20.05.2027 номинал $21,907.52 (+$1,370.52). Выход в мае: перекладка в следующий срок или ждать закрытия скидки, не продавать в первые дни.' },
+    { id: 'gm-btc-own', zone: 'stability', asset: 'GM-BTC/USD', label: 'GM BTC/USD (свои, триггер BTC −30%)', costBasis: 20331.75, qty: 10336.290119, entryDate: '2026-12-11', protocol: 'GMX v2', chain: 'Ethereum (токен), пул в Arbitrum', txHash: '0x7e1a99c2662236770dad8179e6ecf3cdf9e36ad79a611262dcad138d0f0826a8', note: '30% Stability → GM BTC/USDC по триггеру BTC −30% (сработал 03.12, отложен до выхода из PT). Куплено из Ethereum: 20,537 USDC отправлено, в пул зашло 20,331.75, 205.25 USDC осталось на счёте GMX.' },
   ],
 
   // ======= TRANSACTION HISTORY =======
@@ -909,6 +925,10 @@ const CONFIG = {
     { date: '2026-12-11', type: 'swap', asset: 'USDC→WBTC', amount: 23022.788707, price: 46878.28, usd: 23022.79, zone: 'growth', chain: 'Ethereum→Arbitrum', txHash: '0x9cf9aba1a967115438d592f5af924ad5786c80d226efa183bd587d60b0a60684', txHashDest: '0x1999ff4e921b41ddf131bf1a7217f203dc6d7e47b8ed5498449e86df35d15704', note: 'Jumper / LI.FI Intents: 23,022.788707 USDC (Ethereum, 06:48:11 UTC) → 0.49111845 WBTC (Arbitrum, 06:48:44 UTC), all-in $46,878.28. Комиссия LI.FI 4.604557 USDC (0.02%) внутри цены. Решение 13: заёмные из PT → BTC в залог, если HF после ≥ 1.5.' },
     { date: '2026-12-11', type: 'deposit', asset: 'BTC', amount: 0.49111845, price: 46878.28, usd: 23022.79, zone: 'growth', chain: 'Arbitrum', txHash: '0x039a5ebcff2ae08813fc4e6dab2cb458932886023f6a392c7a8ebeae73beb662', note: 'Supply 0.49111845 WBTC → залог Aave (06:49:00 UTC, block 532280062). WBTC в Aave 2.26428 → 2.75540. HF 1.405 → 1.615, LTV 58.8% → 51.1%.' },
     { date: '2026-12-11', type: 'sell', asset: 'PT-reUSDe-10DEC', amount: 69675.32401790514, price: 0.98251, usd: 68457.06, zone: 'stability', chain: 'Ethereum', txHash: '0x95eeca5331ace42c6da401a7f67f6b1337cdc22440fb43b31e2dca39b7107dd5', note: 'Свои (Stability): 69,675.32 PT → 68,457.055512 USDC (06:56:11 UTC, block 26605315, комиссия Pendle $0, газ 0.001177 ETH). Cost $64,765.49 → realized +$3,691.57. До номинала не хватило $1,218 (1.75%). USDC остались на кошельке Ethereum до раскладки Stability. PT на кошельке 0.' },
+    // ===== РАСКЛАДКА STABILITY 30/30/40 по таблице триггеров курса — 2026-12-11 =====
+    { date: '2026-12-11', type: 'buy', asset: 'PT-reUSDe-20MAY', amount: 21907.520178722538, price: 0.93744, usd: 20537, zone: 'stability', chain: 'Ethereum', txHash: '0x3939a391fbe03fa7ef86c9d14f36f48f54fa586751d5fcf6971cf7aaff6da06b', note: '30% Stability в фикс: 20,537 USDC → 21,907.52 PT-reUSDe-20MAY2027 (07:57:35 UTC, block 26605619). Комиссия Pendle $32.16 внутри цены, газ 0.00169 ETH. Effective fixed APY 12.31% (по курсу Re), от уплаченных долларов около 15.2% годовых за счёт скидки reUSDe 1.4% при покупке.' },
+    { date: '2026-12-11', type: 'buy', asset: 'GM-BTC/USD', amount: 10336.290119, price: 1.96702, usd: 20331.75, zone: 'stability', chain: 'Ethereum→Arbitrum→Ethereum', txHash: '0x7e1a99c2662236770dad8179e6ecf3cdf9e36ad79a611262dcad138d0f0826a8', txHashDest: '0xbc09333b71d4e6e5170feacb80f171c29b17f25d411ba9f4542f003cebb0677d', note: '30% Stability → GM BTC/USDC по триггеру BTC −30% (курс). Покупка из Ethereum через GMX: 20,537 USDC отправлено (08:08:23 UTC), GM выпущен в Arbitrum и возвращён в Ethereum токеном 0x91dd54AA…0e21 (08:12:47 UTC): 10,336.290119 GM. 205.246778 USDC осталось на счёте GMX (GMX Account, Arbitrum). Экран обещал 10,459.67 GM. Комиссия пересылки 0.004411 ETH.' },
+    { date: '2026-12-11', type: 'bridge', asset: 'USDC→USDG', amount: 27383.055512, price: 1, usd: 27383.06, zone: 'stability', chain: 'Ethereum→Arbitrum', txHash: '0x872d381a60dffe7c6a524d247360051664c5b1b8d71713aeba0f85ce6f69f23c', txHashDest: '0x1ed6b2267386ac3146673e155e45d068026e0d6726b066f47a22d657f6950915', note: '40% Stability, ликвидный резерв под триггер BTC −50%: Jumper / LI.FI Intents, 27,383.055512 USDC (Ethereum, 08:15:23 UTC) → 27,377.120119 USDG (Arbitrum). Потеря 5.94 (0.02%). Назначение: Morpho Gauntlet USDG Premium.' },
   ],
 
   // ======= CGS MODEL PARAMETERS =======
@@ -947,8 +967,8 @@ const CONFIG = {
       newLoan: 'Только при трёх условиях одновременно: пропорции Growth/Stability восстановлены, LTV < 40-45%, Fear&Greed < 70. Направление: CLMM BTC/USDC (флет) + GM BTC/USDC.',
       entryReset: 'entryETH обновляется только когда пропорции восстановлены И LTV вернулся к целевому. Новый CLMM и добор займа её не двигают.',
       stabilityLiquidity: 'В фиксе (Pendle PT, лупинг) не больше 1/3 своих стейблов, 2/3 ликвидно. Заёмные стейблы Yield только в ликвидных инструментах.',
-      emergencyPT: 'Линия от 05.12 (HF < 1.30 → продать заёмные PT и погасить займ) закрыта 11.12.2026: PT проданы, заёмная часть ушла в BTC в залог (решение 13), HF 1.615. Новая аварийная линия не назначена: ликвидные стейблы теперь только свои (Stability, 68,457 USDC на кошельке Ethereum).',
-      calendar: '11.12 выход из Pendle: PT-reUSDe погашен 10.12 в reUSDe, продан в USDC по рынку (скидка 1.3-1.75% к номиналу). Заёмные 23,326 PT → 23,022.79 USDC → 0.4911 WBTC в залог (HF 1.405 → 1.615). Свои 69,675 PT → 68,457.06 USDC, лежат на кошельке Ethereum: раскладка Stability (2/3 ликвидно, 1/3 фикс) и отложенные 30% Stability по −30% BTC ещё не сделаны. 15.12 DCA.',
+      emergencyPT: 'Линия от 05.12 (HF < 1.30 → продать заёмные PT и погасить займ) закрыта 11.12.2026: заёмные PT проданы и ушли в BTC в залог (решение 13). Новая аварийная линия не назначена. Ликвидный резерв своих денег: 40% Stability в USDG (Morpho, Arbitrum).',
+      calendar: '11.12 выход из PT-reUSDe-10DEC и раскладка Stability 30/30/40 по таблице курса: 30% (20,537 USDC) → 21,907.52 PT-reUSDe-20MAY2027 (фикс, уровень −70%); 30% → GM BTC/USDC по сработавшему триггеру BTC −30% (10,336.29 GM, токен в Ethereum, 205 USDC на счёте GMX); 40% → 27,377 USDG в Arbitrum, резерв под BTC −50% ($39,552), назначение Morpho Gauntlet USDG Premium. Заёмные из старого PT → 0.4911 WBTC в залог (HF 1.405 → 1.615). 20.05.2027 погашение PT: перекладка в следующий срок или ждать закрытия скидки, в первые дни в доллары не продавать. DCA $5K в ближайшие дни → BTC в залог.',
     },
   },
 
@@ -1066,6 +1086,7 @@ const CONFIG = {
     { date: '2026-12-11', asset: 'PT-reUSDe-10DEC (свои, Stability)', kind: 'income', pnl: 3691.57, note: 'Продано 69,675.32 PT за 68,457.06 USDC vs cost $64,765.49 (средний срок 152 дн, 13.7% годовых вместо обещанных 18.2%; ожидалось +$4,909.83). К номиналу $69,675 не хватило $1,218: PT гасится в reUSDe, а reUSDe продаётся на Uniswap со скидкой к расчётной цене Re.' },
     { date: '2026-12-11', asset: 'PT-reUSDe-10DEC (заёмные, резерв Yield)', kind: 'income', pnl: 643.79, note: 'Продано 23,326.17 PT за 23,022.79 USDC vs cost $22,379 (101 дн, 10.4% годовых вместо 17.8%; ожидалось +$947.17). К номиналу не хватило $303. USDC → 0.49111845 WBTC в залог.' },
     { date: '2026-12-11', asset: 'Газ и комиссия LI.FI (выход из Pendle)', kind: 'cost', pnl: -8.56, note: 'Комиссия LI.FI 4.60 USDC (0.02%, уже внутри цены покупки WBTC $46,878.28) + газ Ethereum за три сделки 0.002741 ETH ≈ $3.96. Газ за Approve не посчитан.' },
+    { date: '2026-12-11', asset: 'Газ и мост (раскладка Stability)', kind: 'cost', pnl: -15.27, note: 'Мост USDC → USDG: −5.94 (0.02%). Газ и комиссии сети в Ethereum: покупка PT 0.00169 ETH, покупка GM 0.004444 ETH (из них 0.004411 пересылка GMX), мост 0.000368 ETH; всего 0.006502 ETH ≈ $9.33. Комиссии самого GMX (около 0.13%) сидят в стоимости позиции GM.' },
   ],
   // ======= ЛОГ GM-ЦИКЛОВ (слои накопления BTC по методичке) =======
   // ======= ПЕРЕХОД ETH → BTC (решение 1): транши обмена залога. Карточка «Переход ETH → BTC» сравнивает, сколько стоят полученные BTC и сколько стоили бы оставленные ETH =======
@@ -1079,7 +1100,7 @@ const CONFIG = {
   // ======= ИСПОЛНЕННЫЕ УРОВНИ ПАДЕНИЯ (по часам) — ✅ ставится только по этому списку =======
   triggersExecuted: {
     eth: { '-7': '01.11', '-15': '11.11', '-30': '15.11' }, // −7% 01.11 исполнен продажей GM BTC (по часам ETH, отклонение); −15% 11.11 GM ETH 70% остатка; −30% 15.11 GM ETH 1,340 GM
-    btc: { '-7': '01.11', '-15': '11.11', '-30': '03.12' }, // GM BTC −7% и −15% отработаны 01.11 и 11.11 (продавались по часам ETH, повторно не отрабатываем) −30% 03.12 GM BTC 556 GM (по своим часам BTC); Stability 30% → GM BTC/USDC отложено до 10.12
+    btc: { '-7': '01.11', '-15': '11.11', '-30': '03.12' }, // GM BTC −7% и −15% отработаны 01.11 и 11.11 (продавались по часам ETH, повторно не отрабатываем) −30% 03.12 GM BTC 556 GM (по своим часам BTC); Stability 30% → GM BTC/USDC ИСПОЛНЕНО 11.12 (10,336.29 GM на свои); ранее было отложено до 10.12
   },
   gmCycles: [
     { date: '2026-06-05', trigger: 'catch-up −7%/−15%', ethDropPct: -22.7, btcPrice: 60700, btcExtracted: 0.2634, gmRebuy: 15791, realized: -1941 },
@@ -1242,6 +1263,21 @@ async function fetchGMTokens() {
   ]);
   state.gm.btcBal = Number(ethers.utils.formatEther(balBTC));
   state.gm.ethBal = Number(ethers.utils.formatEther(balETH));
+  // 11.12.2026: GM BTC/USD куплен из Ethereum, токен лежит там. Прибавляем к балансу пула.
+  if (CONFIG.gmBTCUSD_eth) {
+    try {
+      const gmE = new ethers.Contract(CONFIG.gmBTCUSD_eth, ERC20_ABI, providerETH);
+      state.gm.btcBalEth = Number(ethers.utils.formatEther(await gmE.balanceOf(CONFIG.wallet)));
+    } catch(e) { console.warn('GM (Ethereum) balance error:', e.message); if (state.gm.btcBalEth == null) throw e; }
+    state.gm.btcBal += (state.gm.btcBalEth || 0);
+  }
+  // USDC на счёте GMX (GMX Account): остаток после покупки из другой сети
+  if (CONFIG.gmxAccountUSDCKey) {
+    try {
+      const ds = new ethers.Contract(CONFIG.gmxDataStore, ['function getUint(bytes32) view returns (uint256)'], provider);
+      state.gm.accountUSDC = Number(await ds.getUint(CONFIG.gmxAccountUSDCKey)) / 1e6;
+    } catch(e) { console.warn('GMX account balance error:', e.message); }
+  }
 
   // Get GM token prices via GMX Reader contract (exact match with app.gmx.io)
   // Formula: Reader.getMarketTokenPrice(pnlFactorType=MAX_PNL_FACTOR_FOR_TRADERS, maximize=false)
@@ -1358,6 +1394,7 @@ async function fetchWalletBalances() {
     { key: 'USDC', addr: CONFIG.USDC, decimals: 6, chain: 'Arbitrum' },
     { key: 'USDC.e', addr: CONFIG.USDCe, decimals: 6, chain: 'Arbitrum' },
     { key: 'USDT', addr: CONFIG.USDT, decimals: 6, chain: 'Arbitrum' },
+    { key: 'USDG', addr: CONFIG.USDG, decimals: 6, chain: 'Arbitrum' },
     { key: 'ARB', addr: CONFIG.ARB, decimals: 18, chain: 'Arbitrum' },
   ];
   state.wallet = {};
@@ -1693,6 +1730,54 @@ async function fetchAeroPosition() {
   }
 }
 
+async function fetchMorpho() {
+  const m = CONFIG.morpho; if (!m || !m.vault) return;
+  state.morpho = state.morpho || {};
+  const v = new ethers.Contract(m.vault, ['function balanceOf(address) view returns (uint256)', 'function convertToAssets(uint256) view returns (uint256)'], provider);
+  const sh = await v.balanceOf(CONFIG.wallet);
+  const as = sh.gt(0) ? await v.convertToAssets(sh) : ethers.BigNumber.from(0);
+  state.morpho.shares = Number(ethers.utils.formatUnits(sh, 18));
+  state.morpho.assets = Number(ethers.utils.formatUnits(as, 6));
+  try {
+    const r = await fetch('https://api.morpho.org/graphql', { method: 'POST', headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ query: 'query{ vaultV2s(first:100, where:{chainId_in:[42161]}){ items{ address netApy totalAssetsUsd liquidityUsd } } }' }) });
+    if (r.ok) {
+      const j = await r.json();
+      const it = ((((j || {}).data || {}).vaultV2s || {}).items || []).find(x => (x.address || '').toLowerCase() === m.vault.toLowerCase());
+      if (it) { state.morpho.netApy = it.netApy; state.morpho.tvl = it.totalAssetsUsd; state.morpho.liquidity = it.liquidityUsd; }
+    }
+  } catch(e) { console.warn('Morpho API error:', e.message); }
+}
+
+function renderMorpho() {
+  const el = document.getElementById('morphoPosition'); if (!el) return;
+  const m = CONFIG.morpho || {}, st = state.morpho || {};
+  if (st.assets == null) { el.innerHTML = '<span class="loading-text">Загрузка...</span>'; return; }
+  const idle = ((state.wallet || {})['USDG'] || {}).amount || 0;
+  const dep = m.deposited || 0;
+  const earned = st.assets - dep;
+  const apy = st.netApy != null ? st.netApy * 100 : null;
+  const perMonth = apy != null ? st.assets * apy / 100 / 12 : null;
+  const row = (l, v, c) => `<div style="display:flex; justify-content:space-between; margin-bottom:4px; font-size:13px;"><span style="color:var(--dim)">${l}</span><span style="font-weight:600;${c ? 'color:' + c : ''}">${v}</span></div>`;
+  let html = '';
+  if (st.assets > 0.01) {
+    html += `<div class="token-row"><div class="token-info"><span style="font-size:20px">🔵</span><div><div class="token-name">${m.name || 'Morpho vault'}</div><div class="token-chain">Morpho • ${m.chain || 'Arbitrum'} • USDG</div></div></div>
+      <div class="token-balance"><div class="token-amount">${fmt(st.assets, 2)} USDG</div><div class="token-usd">${fmtUSD(st.assets)}</div></div></div>`;
+    html += '<div style="margin-top:10px; padding-top:10px; border-top:1px solid var(--border);">';
+    html += row('Внесено', fmtUSD(dep));
+    html += row('Начислено процентов', (earned >= 0 ? '+' : '') + fmtUSD(earned), earned >= 0 ? 'var(--green)' : 'var(--red)');
+    if (apy != null) html += row('Ставка сейчас (с наградами ARB)', fmt(apy, 2) + '%', 'var(--green)');
+    if (perMonth != null) html += row('Прогноз в месяц по этой ставке', '≈ ' + fmtUSD(perMonth));
+    if (st.liquidity != null) html += row('Свободно к выводу в хранилище', fmtUSD(st.liquidity));
+    html += '</div>';
+  } else {
+    html += '<div style="color:var(--dim); font-size:13px;">В хранилище пока 0: депозит не сделан.</div>';
+  }
+  if (idle > 1) html += `<div style="margin-top:8px; padding:8px; background:rgba(255,200,0,0.08); border-radius:8px; font-size:12px; color:var(--yellow);">⚠️ ${fmt(idle, 2)} USDG лежат на кошельке в Arbitrum и не работают. Deposit: app.morpho.org</div>`;
+  html += `<div style="margin-top:8px; font-size:11px; color:var(--dim); line-height:1.5;">Stability, ликвидный резерв 40% под триггер BTC −50% ($39,552). Часть ставки платится наградами в ARB, они забираются отдельно и в «начислено» не входят. Деньги хранилища выданы под залог syrupUSDG (около 90%) и GLV.</div>`;
+  el.innerHTML = html;
+}
+
 async function fetchPendlePT() {
   // Fetch PT-reUSDe balance on Ethereum mainnet
   try {
@@ -1896,8 +1981,9 @@ function renderGM() {
         ${feeBreakdown(g.ethFeeApr, ethEstFees, ethPriceImpact)}
       </div>
     </div>` : `<div style="margin-top:8px; padding:8px; background:rgba(255,255,255,0.03); border-radius:8px; font-size:11px; color:var(--dim);">
-      🔷 Оба GM-пула ЗАКРЫТЫ 05.12.2026 по правилу HF &lt; 1.3 (Урок 4): 0.0248 WBTC и 1.4533 WETH ушли в залог Aave. Realized за закрытие: <span style="color:var(--red)">−$724</span>. Новые GM (BTC/USDC) откроем после восстановления HF и долей.
+      🔷 Текущий GM BTC/USD куплен 11.12.2026 на СВОИ (Stability, триггер BTC −30%), токен лежит в сети Ethereum. Прежние заёмные GM-пулы (Yield) ЗАКРЫТЫ 05.12.2026 по правилу HF &lt; 1.3 (Урок 4): 0.0248 WBTC и 1.4533 WETH ушли в залог Aave. Realized за закрытие: <span style="color:var(--red)">−$724</span>. Новые GM (BTC/USDC) откроем после восстановления HF и долей.
     </div>`}
+    ${(g.accountUSDC || 0) > 1 ? `<div style="margin-top:8px; padding:8px; background:rgba(255,255,255,0.03); border-radius:8px; font-size:11px; color:var(--dim);">💵 На счёте GMX (GMX Account, Arbitrum): <span style="color:var(--text)">${fmtUSD(g.accountUSDC)}</span> USDC. Не в пуле, остаток от покупки из Ethereum. Учтён в Stability.</div>` : ''}
     ${btcUSD != null && ethUSD != null ? `<div style="margin-top:10px; padding-top:10px; border-top:1px solid var(--border);">
       <div style="display:flex; justify-content:space-between; margin-bottom:4px;">
         <span style="color:var(--dim); font-size:13px;">Итого GM Пулы</span>
@@ -1957,6 +2043,7 @@ function renderWallet() {
     { key: 'USDC', icon: '💵', price: 1, dec: 2 },
     { key: 'USDC.e', icon: '💵', price: 1, dec: 2 },
     { key: 'USDT', icon: '💵', price: 1, dec: 2 },
+    { key: 'USDG', icon: '💵', price: 1, dec: 2 },
     { key: 'ARB', icon: '🔵', price: null, dec: 2 },
   ];
   for (const t of arbTokens) {
@@ -2451,7 +2538,8 @@ function recordNetWorthSnapshot() {
   // 05.11.2026: снимок 21.09 лёг на ~$8K (−3%) ниже цепочки модель → live, хотя «полный цикл» прошёл:
   // fetch не падал, но какой-то блок вернул нули молча. Теперь требуем ненулевые балансы GM обоих
   // пулов и позицию Aero (если она настроена), иначе снимок не пишем.
-  if ((CONFIG.gmBTCEntryCost + CONFIG.gmETHEntryCost) > 0 && (!(state.gm.btcBal > 0) || !(state.gm.ethBal > 0) || !(state.gm.btcPrice > 0) || !(state.gm.ethPrice > 0))) return; // 05.12.2026: GM закрыты, нули теперь норма
+  if ((CONFIG.gmBTCEntryCost > 0 && (!(state.gm.btcBal > 0) || !(state.gm.btcPrice > 0))) || (CONFIG.gmETHEntryCost > 0 && (!(state.gm.ethBal > 0) || !(state.gm.ethPrice > 0)))) return; // 11.12.2026: проверка по каждому пулу отдельно (GM ETH закрыт, GM BTC снова открыт на свои)
+  if (CONFIG.morpho && CONFIG.morpho.deposited > 0 && !(state.morpho && state.morpho.assets > 0)) return; // Morpho настроен, но не прочитан
   if (CONFIG.aeroPositionTokenId && !(state.aero && state.aero.positionValueUSD > 0)) return;
   try {
     const log = JSON.parse(localStorage.getItem('cgsNetWorthLog') || '{}');
@@ -3050,7 +3138,11 @@ function renderZones() {
   const growthValue = (a.collateral || 0) - aaveStablesInCollateral + btcNativeUSD + arbETHWallet + arbWETHWallet + arbWBTCWallet + ethMainETHWallet + ethMainWBTCWallet + baseETHWallet;
 
   // Yield: GM pools + Uniswap v3 CLMM на Base (всё на заёмные стейблы)
-  const gmBtcVal = g.btcPrice && g.btcBal ? g.btcBal * g.btcPrice : 0;
+  const gmBtcValAll = g.btcPrice && g.btcBal ? g.btcBal * g.btcPrice : 0;
+  // 11.12.2026: часть GM BTC куплена на СВОИ (Stability, триггер BTC −30%) — см. CONFIG.gmOwn. Она идёт в Stability, не в Yield.
+  const gmOwnQty = (CONFIG.gmOwn && CONFIG.gmOwn.qty) || 0;
+  const gmOwnVal = Math.min(gmBtcValAll, gmOwnQty * (g.btcPrice || 0));
+  const gmBtcVal = gmBtcValAll - gmOwnVal; // заёмная часть GM BTC (Yield)
   const gmEthVal = g.ethPrice && g.ethBal ? g.ethBal * g.ethPrice : 0;
   const uniClmmVal = state.uniswap?.positionValueUSD || 0;
   const uniClmmFees = state.uniswap?.feesValueUSD || 0;
@@ -3074,7 +3166,10 @@ function renderZones() {
   const arbStables = (w['USDC']?.amount || 0) + (w['USDC.e']?.amount || 0) + (w['USDT']?.amount || 0);
   const ethMainStables = (state.walletETHMain['USDT']?.amount || 0) + (state.walletETHMain['USDC']?.amount || 0);
   const baseStables = ((state.walletBase || {})['USDC']?.amount || 0);
-  const stabilityValue = arbStables + ethMainStables + baseStables + aaveStables + ptOwnValue;
+  const usdgWallet = (w['USDG']?.amount || 0);                      // USDG на кошельке Arbitrum (до депозита в Morpho)
+  const morphoVal = (state.morpho && state.morpho.assets) || 0;      // Morpho vault (ликвидный резерв)
+  const gmxAccountUSDC = (g.accountUSDC || 0);                       // USDC на счёте GMX
+  const stabilityValue = arbStables + usdgWallet + ethMainStables + baseStables + aaveStables + ptOwnValue + morphoVal + gmOwnVal + gmxAccountUSDC;
 
   const totalPortfolio = growthValue + yieldValue + stabilityValue;
   const debt = a.debt || 0;
@@ -3101,7 +3196,8 @@ function renderZones() {
                   netWorth: ownCapital, debt,
                   gm: gmBtcVal + gmEthVal, clmm: clmmTotal,
                   clmmUni: uniClmmVal + uniClmmFees, clmmAero: aeroClmmVal + aeroRewards, arcIdle,
-                  ptOwn: ptOwnValue, ptBorrowed: ptBorrowedValue, aaveStables, aaveStablesInCollateral };
+                  ptOwn: ptOwnValue, ptBorrowed: ptBorrowedValue, aaveStables, aaveStablesInCollateral,
+                  gmOwn: gmOwnVal, morpho: morphoVal, usdgWallet, gmxAccountUSDC };
 
   const gPct = ownCapital > 0 ? (growthOwn / ownCapital * 100) : 0;
   const sPct = ownCapital > 0 ? (stabilityValue / ownCapital * 100) : 0;
@@ -3144,6 +3240,10 @@ function renderZones() {
     <div class="zone-detail-row">
       <span class="label">🟢 Stability Zone (свои)</span>
       <span><strong>${fmtUSD(stabilityValue)}</strong> <span class="target">(факт ${fmt(sPct,0)}% / цель ${CONFIG.targetStability}%)</span></span>
+    </div>
+    <div class="zone-detail-row" style="margin-top:-4px;">
+      <span class="label" style="font-size:11px;color:var(--dim);padding-left:18px;">└ PT-reUSDe ${fmtUSD(ptOwnValue)} · GM BTC (свои) ${fmtUSD(gmOwnVal)} · Morpho USDG ${fmtUSD(morphoVal)}${usdgWallet > 1 ? ' · USDG на кошельке ' + fmtUSD(usdgWallet) : ''}${gmxAccountUSDC > 1 ? ' · USDC на счёте GMX ' + fmtUSD(gmxAccountUSDC) : ''}</span>
+      <span class="target" style="font-size:11px;">30 / 30 / 40 по уровням −70 / −30 / −50%</span>
     </div>
     ${ptBorrowedValue > 1 ? `<div class="zone-detail-row">
       <span class="label" style="font-size:11px;color:var(--dim);padding-left:18px;">└ пожарный слой в Aave Arbitrum (supply стейблов): ${fmtUSD(aaveStables)}${aaveStablesInCollateral > 0 ? ' · как залог (поднимает HF)' : (aaveStables > 0 ? ' · НЕ залог' : '')}</span>
@@ -3401,8 +3501,9 @@ function renderYieldTracker() {
   const gmETHRealized = CONFIG.gmETHRealizedPnL || 0;
   const totalYield = totalGMFees + pendleProfit + ptBorrowedProfit + uniFees + aeroRewardsUSD + gmETHRealized;
   // Базы разведены: заёмный капитал в работе vs свои деньги в Stability
-  const borrowedAtWork = CONFIG.gmBTCEntryCost + CONFIG.gmETHEntryCost + CONFIG.uniswapClmmCostBasis + (CONFIG.aeroClmmCostBasis || 0) + ptBorrowedCostY;
-  const ownInStability = CONFIG.pendlePT_reUSDe_costBasis;
+  const gmOwnCostY = (CONFIG.gmOwn && CONFIG.gmOwn.cost) || 0; // свои GM (Stability) — не заёмные
+  const borrowedAtWork = CONFIG.gmBTCEntryCost - gmOwnCostY + CONFIG.gmETHEntryCost + CONFIG.uniswapClmmCostBasis + (CONFIG.aeroClmmCostBasis || 0) + ptBorrowedCostY;
+  const ownInStability = CONFIG.pendlePT_reUSDe_costBasis + gmOwnCostY + ((CONFIG.morpho && CONFIG.morpho.deposited) || 0);
   const totalInvested = borrowedAtWork + ownInStability;
   const annualizedROI = totalInvested > 0 && daysHeld > 0 ? (totalYield / totalInvested) * (365 / daysHeld) * 100 : 0;
   // Стоимость долга: сколько процентов «съедает» заём (live borrow APY из Aave)
@@ -3850,6 +3951,7 @@ function renderAll() {
   renderUniswapCLMM();
   renderAeroCLMM();
   renderPendle();
+  renderMorpho();
   renderWallet();
   renderZones();
   renderCapitalIn(); // после renderZones — использует state.zones.netWorth
@@ -3893,6 +3995,7 @@ async function refreshAll() {
       withTimeout(fetchGMTokens),
       withTimeout(fetchWalletBalances),
       withTimeout(fetchPendlePT),
+      withTimeout(fetchMorpho),
       withTimeout(fetchUniswapV3Position),
       withTimeout(fetchAeroPosition),
     ]);
