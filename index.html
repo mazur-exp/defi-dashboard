@@ -616,7 +616,7 @@ if (sessionStorage.getItem('defi_auth') === '1') {
 <script>
 // ======= CONFIGURATION =======
 const CONFIG = {
-  buildId: '2026-12-11.5',   // видно на карточке «Бенчмарк» — чтобы по скриншоту было ясно, какая сборка
+  buildId: '2026-12-11.6',   // видно на карточке «Бенчмарк» — чтобы по скриншоту было ясно, какая сборка
   wallet: '0x50E779Be63945354414162a05416E48DEDB8376E',
   btcWallet: 'bc1qn576x99g0devh8cnf0d45kradm5t06j4x2g9cp',
   rpc: 'https://arbitrum-one-rpc.publicnode.com',
@@ -1089,7 +1089,7 @@ const CONFIG = {
     { date: '2026-12-05', asset: 'ETH → BTC (транш 2, 24.45 ETH)', kind: 'asset', pnl: -40381, note: 'Обмен залога 24.45 WETH → 0.77166744 WBTC. Проданные ETH-лоты (пропорционально по всем лотам): cost $74,056 (средняя $3,029) против $33,675 по цене обмена $1377.32. Это запись старых покупок ETH, а не цена обмена: правильность самого обмена смотреть в карточке «Переход ETH → BTC».' },
     { date: '2026-12-11', asset: 'PT-reUSDe-10DEC (свои, Stability)', kind: 'income', pnl: 3691.57, note: 'Продано 69,675.32 PT за 68,457.06 USDC vs cost $64,765.49 (средний срок 152 дн, 13.7% годовых вместо обещанных 18.2%; ожидалось +$4,909.83). К номиналу $69,675 не хватило $1,218: PT гасится в reUSDe, а reUSDe продаётся на Uniswap со скидкой к расчётной цене Re.' },
     { date: '2026-12-11', asset: 'PT-reUSDe-10DEC (заёмные, резерв Yield)', kind: 'income', pnl: 643.79, note: 'Продано 23,326.17 PT за 23,022.79 USDC vs cost $22,379 (101 дн, 10.4% годовых вместо 17.8%; ожидалось +$947.17). К номиналу не хватило $303. USDC → 0.49111845 WBTC в залог.' },
-    { date: '2026-12-11', asset: 'Газ и комиссия LI.FI (выход из Pendle)', kind: 'cost', pnl: -8.56, note: 'Комиссия LI.FI 4.60 USDC (0.02%, уже внутри цены покупки WBTC $46,878.28) + газ Ethereum за три сделки 0.002741 ETH ≈ $3.96. Газ за Approve не посчитан.' },
+    { date: '2026-12-11', asset: 'Газ (выход из Pendle)', kind: 'cost', pnl: -3.96, note: 'Газ Ethereum за три сделки 0.002741 ETH ≈ $3.96. Комиссия LI.FI 4.60 USDC сюда не входит: она уже сидит в цене покупки WBTC $46,878.28. Газ за Approve не посчитан.' },
     { date: '2026-12-11', asset: 'Газ и мост (раскладка Stability)', kind: 'cost', pnl: -15.27, note: 'Мост USDC → USDG: −5.94 (0.02%). Газ и комиссии сети в Ethereum: покупка PT 0.00169 ETH, покупка GM 0.004444 ETH (из них 0.004411 пересылка GMX), мост 0.000368 ETH; всего 0.006502 ETH ≈ $9.33. Комиссии самого GMX (около 0.13%) сидят в стоимости позиции GM.' },
   ],
   // ======= ЛОГ GM-ЦИКЛОВ (слои накопления BTC по методичке) =======
@@ -1384,7 +1384,7 @@ async function fetchGMTokens() {
     // APR from DeFi Llama (kept as reference — 7d fee APR)
     if (llamaResp.ok) {
       const llamaData = await llamaResp.json();
-      const gmxPools = llamaData.data.filter(p => p.project === 'gmx-v2-perps' && p.chain === 'Arbitrum');
+      const gmxPools = llamaData.data.filter(p => (p.project === 'gmx-v2-perps' || p.project === 'gmx-evm') && p.chain === 'Arbitrum'); // 11.12.2026: DeFi Llama переименовала проект в gmx-evm
       const btcPool = gmxPools.filter(p => p.symbol?.includes('WBTC') && p.symbol?.includes('USDC')).sort((a, b) => b.tvlUsd - a.tvlUsd)[0];
       const ethPool = gmxPools.filter(p => p.symbol === 'ETH-USDC').sort((a, b) => b.tvlUsd - a.tvlUsd)[0];
       if (btcPool) state.gm.btcFeeApr = btcPool.apy != null ? btcPool.apy / 100 : null;
@@ -2905,6 +2905,8 @@ function carrySpread() {
   const gmE = (g.ethBal || 0) * (g.ethPrice || 0), gmB = (g.btcBal || 0) * (g.btcPrice || 0);
   if (gmE > 0) rows.push({ n: 'GM ETH', v: gmE, r: g.ethFeeApr || 0 });
   if (gmB > 0) rows.push({ n: 'GM BTC', v: gmB, r: g.btcFeeApr || 0 });
+  const mo = state.morpho || {};
+  if (mo.assets > 0) rows.push({ n: 'Morpho USDG', v: mo.assets, r: mo.netApy || 0 });
   let supV = 0, supY = 0;
   Object.entries(res).forEach(([k, r]) => {
     const price = k === 'WETH' ? pr.ETH : k === 'WBTC' ? pr.BTC : 1;
@@ -3512,7 +3514,10 @@ function renderYieldTracker() {
   const uniFees = state.uniswap?.feesValueUSD || 0;
   const aeroRewardsUSD = state.aero?.rewardsValueUSD || 0;
   const gmETHRealized = CONFIG.gmETHRealizedPnL || 0;
-  const totalYield = totalGMFees + pendleProfit + ptBorrowedProfit + uniFees + aeroRewardsUSD + gmETHRealized;
+  const morphoAssetsY = (state.morpho && state.morpho.assets) || 0;
+  const morphoDepY = (CONFIG.morpho && CONFIG.morpho.deposited) || 0;
+  const morphoEarnedY = morphoAssetsY > 0 ? morphoAssetsY - morphoDepY : 0; // начисленные проценты Morpho (без наград ARB)
+  const totalYield = totalGMFees + pendleProfit + ptBorrowedProfit + uniFees + aeroRewardsUSD + gmETHRealized + morphoEarnedY;
   // Базы разведены: заёмный капитал в работе vs свои деньги в Stability
   const gmOwnCostY = (CONFIG.gmOwn && CONFIG.gmOwn.cost) || 0; // свои GM (Stability) — не заёмные
   const borrowedAtWork = CONFIG.gmBTCEntryCost - gmOwnCostY + CONFIG.gmETHEntryCost + CONFIG.uniswapClmmCostBasis + (CONFIG.aeroClmmCostBasis || 0) + ptBorrowedCostY;
@@ -3528,7 +3533,7 @@ function renderYieldTracker() {
 
   // GM Fees block
   html += `<div class="yield-block">
-    <div class="yield-label">🎰 GM Пулы — комиссии (BTC ${fmt(daysHeld,0)}д · ETH ${fmt(daysHeldETH,0)}д)</div>
+    <div class="yield-label">🎰 GM Пулы — комиссии (BTC ${fmt(daysHeld,0)}д${CONFIG.gmETHEntryCost > 0 ? ' · ETH ' + fmt(daysHeldETH,0) + 'д' : ''})</div>
     <div class="yield-value pnl-up">+${fmtUSD(totalGMFees)}</div>
     <div class="yield-sub">BTC пул: +${fmtUSD(btcFees)} (APR ${g.btcFeeApr != null ? fmt(g.btcFeeApr*100,1) : '—'}%) · ETH пул: +${fmtUSD(ethFees)} (APR ${g.ethFeeApr != null ? fmt(g.ethFeeApr*100,1) : '—'}%)</div>
     <div class="yield-sub">Общий P&L GM (с ценой): <span class="${gmTotalPnL >= 0 ? 'pnl-up' : 'pnl-down'}">${gmTotalPnL >= 0 ? '+' : ''}${fmtUSD(gmTotalPnL)}</span></div>
@@ -3585,11 +3590,20 @@ function renderYieldTracker() {
     </div>`;
   }
 
+  // Morpho block
+  if (morphoAssetsY > 0) {
+    html += `<div class="yield-block">
+      <div class="yield-label">🔵 Morpho USDG — проценты (ликвидный резерв Stability)</div>
+      <div class="yield-value ${morphoEarnedY >= 0 ? 'pnl-up' : 'pnl-down'}">${morphoEarnedY >= 0 ? '+' : ''}${fmtUSD(morphoEarnedY)}</div>
+      <div class="yield-sub">Внесено: ${fmtUSD(morphoDepY)} → сейчас ${fmtUSD(morphoAssetsY)} · ставка ${state.morpho.netApy != null ? fmt(state.morpho.netApy * 100, 2) + '%' : '—'} (с наградами ARB; сами награды сюда не входят)</div>
+    </div>`;
+  }
+
   // Total
   html += `<div class="yield-block" style="padding-top:12px;">
-    <div class="yield-label">📊 Суммарный доход (комиссии + Pendle)</div>
+    <div class="yield-label">📊 Суммарный доход (комиссии + Pendle + Morpho)</div>
     <div class="yield-value pnl-up">+${fmtUSD(totalYield)}</div>
-    <div class="yield-sub">Заёмных в работе: ${fmtUSD(borrowedAtWork)} · своих в Stability: ${fmtUSD(ownInStability)} · Аннуализированный ROI: <strong style="color:var(--green)">${fmt(annualizedROI,1)}%</strong></div>
+    <div class="yield-sub">Заёмных в работе: ${fmtUSD(borrowedAtWork)} · своих в Stability: ${fmtUSD(ownInStability)} · Аннуализированный ROI: <strong style="color:var(--green)">${daysHeld >= 7 ? fmt(annualizedROI,1) + '%' : 'появится через неделю после входа'}</strong></div>
     <div class="yield-sub" style="color:var(--dim)">Стоимость долга: ${fmtUSD(debtNow)} × ${fmt(borrowApy*100,2)}% = <span style="color:var(--red)">−${fmtUSD(debtCostYear)}/год</span>. Yield имеет смысл, только пока доход выше этой строки.</div>
   </div>`;
 
@@ -3705,7 +3719,7 @@ function renderCGSModel() {
 
   if (!clmmActive) {
     html += `<div style="margin-top:10px; padding:8px; background:rgba(248,81,73,0.1); border-radius:8px; font-size:12px; color:var(--red);">
-      ⚠️ CLMM: ETH ниже −30% от цены открытия Aero ($${fmt(m.clmmBlockThreshold,0)}). Решение 03.12: Aero держим, закрыть сразу при HF &lt; 1.30 или ETH ≤ $1,543 (ETH → залог). Uniswap — стоп $1,481
+      ${(CONFIG.uniswapPositionTokenId || CONFIG.aeroPositionTokenId) ? `⚠️ CLMM: ETH ниже −30% от цены открытия Aero ($${fmt(m.clmmBlockThreshold,0)}). Решение 03.12: Aero держим, закрыть сразу при HF &lt; 1.30 или ETH ≤ $1,543 (ETH → залог). Uniswap — стоп $1,481` : '⚠️ CLMM: обе позиции (Uniswap и Aero) закрыты 05.12.2026, ETH ушёл в залог. Новые CLMM не открываем, пока цена ниже −30% от точки входа (для BTC это ниже $55,373).'}
     </div>`;
   } else if (liveMode === 'Normal') {
     html += `<div style="margin-top:10px; padding:8px; background:rgba(63,185,80,0.1); border-radius:8px; font-size:12px; color:var(--green);">
