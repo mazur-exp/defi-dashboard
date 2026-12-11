@@ -616,7 +616,7 @@ if (sessionStorage.getItem('defi_auth') === '1') {
 <script>
 // ======= CONFIGURATION =======
 const CONFIG = {
-  buildId: '2026-12-11.6',   // видно на карточке «Бенчмарк» — чтобы по скриншоту было ясно, какая сборка
+  buildId: '2026-12-11.7',   // видно на карточке «Бенчмарк» — чтобы по скриншоту было ясно, какая сборка
   wallet: '0x50E779Be63945354414162a05416E48DEDB8376E',
   btcWallet: 'bc1qn576x99g0devh8cnf0d45kradm5t06j4x2g9cp',
   rpc: 'https://arbitrum-one-rpc.publicnode.com',
@@ -2885,6 +2885,7 @@ function portfolioMix() {
   const btc = (sup('WBTC') + amt(w, 'WBTC') + (state.btcBalance || 0)) * pr.BTC + gmBtc / 2;
   const stab = ((state.pendle || {}).ptValue || 0) + (u.usdcAmount || 0) + (u.usdcFees || 0) + (ae.usdcAmount || 0) + (ae.rewardsValueUSD || 0) + gmEth / 2 + gmBtc / 2
     + sup('USDC') + sup('USDCe') + sup('USDT') + amt(w, 'USDC') + amt(w, 'USDC.e') + amt(w, 'USDT') + amt(wm, 'USDT') + amt(wm, 'USDC') + amt(wb, 'USDC') + amt(wa, 'USDC')
+    + ((state.morpho || {}).assets || 0) + amt(w, 'USDG') + (g.accountUSDC || 0) // 11.12.2026: Morpho USDG, USDG на кошельке и USDC на счёте GMX. Без них состав бенчмарка получал лишнее плечо и альфа завышалась на ~8.6 п.п.
     - ((state.aave || {}).debt || 0);
   const sum = eth + btc + stab;
   if (!(eth > 0) || !(sum > 0)) return FB;
